@@ -39,6 +39,7 @@ data class AppSettings(
     val dangerWindowHour: Int = 22,
     val supportContactName: String = "",
     val supportContactPhone: String = "",
+    val onboardingComplete: Boolean = false,
 )
 
 private val Context.settingsStore by preferencesDataStore(name = "winnr_settings")
@@ -66,6 +67,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val dangerHour = intPreferencesKey("danger_hour")
         val supportName = stringPreferencesKey("support_name")
         val supportPhone = stringPreferencesKey("support_phone")
+        val onboarding = booleanPreferencesKey("onboarding_complete")
     }
 
     val settings: Flow<AppSettings> = context.settingsStore.data
@@ -98,6 +100,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             dangerWindowHour = this[K.dangerHour] ?: d.dangerWindowHour,
             supportContactName = this[K.supportName] ?: d.supportContactName,
             supportContactPhone = this[K.supportPhone] ?: d.supportContactPhone,
+            onboardingComplete = this[K.onboarding] ?: d.onboardingComplete,
         )
     }
 
@@ -121,5 +124,6 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         this[K.dangerHour] = s.dangerWindowHour
         this[K.supportName] = s.supportContactName
         this[K.supportPhone] = s.supportContactPhone
+        this[K.onboarding] = s.onboardingComplete
     }
 }

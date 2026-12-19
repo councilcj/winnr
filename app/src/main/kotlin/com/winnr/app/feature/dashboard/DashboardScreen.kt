@@ -91,7 +91,7 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
     ) { padding ->
         when {
             state.loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                LoadingIndicator(Modifier.size(88.dp))
             }
             state.habits.isEmpty() -> EmptyState(
                 presets = state.presets,
@@ -149,22 +149,32 @@ private fun CarouselContent(state: DashboardUiState, now: Instant, onAction: (Da
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ReviewBanners(visible, onAction, Modifier.padding(horizontal = 16.dp))
-        val carouselState = rememberCarouselState { visible.size }
-        HorizontalMultiBrowseCarousel(
-            state = carouselState,
-            preferredItemWidth = 320.dp,
-            modifier = Modifier.fillMaxWidth().height(400.dp),
-            itemSpacing = 12.dp,
-            contentPadding = PaddingValues(horizontal = 16.dp),
-        ) { index ->
-            val s = visible.getOrNull(index)
-            if (s != null) {
-                HeroGoalCard(
-                    summary = s, now = now, selected = s.habit.id == selected?.habit?.id, compact = false,
-                    onClick = { onAction(DashboardAction.SelectHabit(s.habit.id)) },
-                    onTimerTap = { onAction(DashboardAction.CycleTimer(s.habit.id)) },
-                    modifier = Modifier.fillMaxSize().maskClip(MaterialTheme.shapes.extraLarge),
-                )
+        if (visible.size == 1) {
+            val only = visible.first()
+            HeroGoalCard(
+                summary = only, now = now, selected = true, compact = false,
+                onClick = { onAction(DashboardAction.SelectHabit(only.habit.id)) },
+                onTimerTap = { onAction(DashboardAction.CycleTimer(only.habit.id)) },
+                modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+            )
+        } else {
+            val carouselState = rememberCarouselState { visible.size }
+            HorizontalMultiBrowseCarousel(
+                state = carouselState,
+                preferredItemWidth = 320.dp,
+                modifier = Modifier.fillMaxWidth().height(360.dp),
+                itemSpacing = 12.dp,
+                contentPadding = PaddingValues(horizontal = 16.dp),
+            ) { index ->
+                val s = visible.getOrNull(index)
+                if (s != null) {
+                    HeroGoalCard(
+                        summary = s, now = now, selected = s.habit.id == selected?.habit?.id, compact = false,
+                        onClick = { onAction(DashboardAction.SelectHabit(s.habit.id)) },
+                        onTimerTap = { onAction(DashboardAction.CycleTimer(s.habit.id)) },
+                        modifier = Modifier.fillMaxSize().maskClip(MaterialTheme.shapes.extraLarge),
+                    )
+                }
             }
         }
         if (visible.size > 1) {

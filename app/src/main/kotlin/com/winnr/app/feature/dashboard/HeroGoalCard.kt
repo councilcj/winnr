@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.*
@@ -20,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winnr.app.core.database.TimerDisplayMode
 import com.winnr.app.core.designsystem.HeroShape
+import com.winnr.app.core.designsystem.PolygonShape
 import com.winnr.app.core.designsystem.WinnrText
 import com.winnr.app.core.designsystem.amoledBorder
 import com.winnr.app.core.designsystem.tabular
@@ -42,7 +44,8 @@ fun HeroGoalCard(
     val calculator = remember { CalculateHabitMetricsUseCase() }
     val metrics = remember(summary, now) { calculator(summary.metricsInput(), now) }
     val heroShape = remember(habit.shapeKey) { HeroShape.fromKey(habit.shapeKey) }
-    val shape = remember(heroShape) { heroShape.shape }
+    val badgeShape = remember(heroShape) { heroShape.polygon?.let { PolygonShape(it) } ?: CircleShape }
+    val shape = RoundedCornerShape(32.dp)
     val accent = Color(habit.accentArgb)
     val container = MaterialTheme.colorScheme.surfaceContainer
     val brush = Brush.linearGradient(
@@ -51,7 +54,7 @@ fun HeroGoalCard(
             (habit.gradientEndArgb?.let { Color(it).copy(alpha = 0.22f) } ?: accent.copy(alpha = 0.08f)).compositeOver(container),
         )
     )
-    val inset = if (heroShape == HeroShape.SQUIRCLE) 20.dp else 32.dp
+    val inset = 20.dp
 
     Column(
         modifier = modifier
@@ -65,7 +68,7 @@ fun HeroGoalCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
-                Modifier.size(44.dp).background(accent.copy(alpha = 0.35f), CircleShape),
+                Modifier.size(48.dp).background(accent.copy(alpha = 0.40f), badgeShape),
                 contentAlignment = Alignment.Center,
             ) { Text(habit.iconSymbol, style = MaterialTheme.typography.titleLarge) }
             Column(Modifier.weight(1f)) {

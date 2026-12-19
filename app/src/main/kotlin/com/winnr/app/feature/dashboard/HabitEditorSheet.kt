@@ -137,7 +137,7 @@ fun HabitEditorSheet(
                 }
             }
 
-            Text("Card shape", style = MaterialTheme.typography.labelLarge)
+            Text("Icon shape", style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HeroShape.entries.forEach { s ->
                     FilterChip(selected = shapeKey == s.name, onClick = { shapeKey = s.name }, label = { Text(s.label) })

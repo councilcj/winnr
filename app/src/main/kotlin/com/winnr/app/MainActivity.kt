@@ -7,7 +7,17 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.winnr.app.core.designsystem.WinnrLoadingScreen
+import com.winnr.app.feature.onboarding.OnboardingScreen
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,13 +43,16 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+            val loaded by remember { settingsRepository.settings }.collectAsStateWithLifecycle(initialValue = null)
+            val current = loaded
+            val settings = current ?: AppSettings()
             val systemDark = isSystemInDarkTheme()
             val dark = when (settings.darkMode) {
                 DarkModePref.SYSTEM -> systemDark
                 DarkModePref.LIGHT -> false
                 DarkModePref.DARK -> true
             }
+            val scope = rememberCoroutineScope()
 
             DisposableEffect(dark) {
                 val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
@@ -52,6 +65,12 @@ class MainActivity : FragmentActivity() {
             }
             LaunchedEffect(settings.hapticsEnabled) { haptics.enabled = settings.hapticsEnabled }
 
+            val phase = when {
+                current == null -> AppPhase.LOADING
+                !current.onboardingComplete -> AppPhase.ONBOARDING
+                else -> AppPhase.APP
+            }
+
             CompositionLocalProvider(LocalHaptics provides haptics) {
                 WinnrTheme(
                     palette = settings.palette,
@@ -59,9 +78,23 @@ class MainActivity : FragmentActivity() {
                     darkTheme = dark,
                     pureBlack = settings.pureBlack,
                 ) {
-                    WinnrNavGraph()
+                    AnimatedContent(
+                        targetState = phase,
+                        transitionSpec = { fadeIn(tween(350)) togetherWith fadeOut(tween(250)) },
+                        label = "phase",
+                    ) { target ->
+                        when (target) {
+                            AppPhase.LOADING -> WinnrLoadingScreen()
+                            AppPhase.ONBOARDING -> OnboardingScreen(
+                                onFinish = { scope.launch { settingsRepository.update { it.copy(onboardingComplete = true) } } },
+                            )
+                            AppPhase.APP -> WinnrNavGraph()
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+private enum class AppPhase { LOADING, ONBOARDING, APP }
