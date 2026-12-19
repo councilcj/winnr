@@ -30,16 +30,18 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
 
-      - name: Build debug APK
+      - name: Build debug and release APKs
         run: |
           set -o pipefail
-          gradle :app:assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
+          gradle :app:assembleDebug :app:assembleRelease --stacktrace --console=plain 2>&1 | tee build.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: winnr-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: winnr-apks
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Publish APK as a GitHub Release
@@ -47,9 +49,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk winnr-debug.apk
-          gh release create "build-${{ github.run_number }}" winnr-debug.apk \
-            --title "Winnr debug build ${{ github.run_number }}" \
-            --notes "Debug APK built from ${GITHUB_SHA}" --prerelease
+          cp app/build/outputs/apk/release/app-release.apk winnr-release.apk
+          gh release create "build-${{ github.run_number }}" winnr-release.apk winnr-debug.apk \
+            --title "Winnr build ${{ github.run_number }}" \
+            --notes "winnr-release.apk is the optimized build (recommended). winnr-debug.apk is for troubleshooting. Built from ${GITHUB_SHA}" --prerelease
 
       - name: Publish build log to ci-logs branch
         if: always()

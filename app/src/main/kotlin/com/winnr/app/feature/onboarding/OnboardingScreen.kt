@@ -15,6 +15,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
@@ -25,7 +26,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -77,7 +78,7 @@ private val pages = listOf(
         shape = HeroShape.CLOVER,
     ),
     OnboardingPage(
-        title = "Before you start",
+        title = "",
         body = "",
         bullets = emptyList(),
         icon = Icons.Rounded.Info,
@@ -91,94 +92,125 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     val scope = rememberCoroutineScope()
     val last = pages.lastIndex
 
-    Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-            .windowInsetsPadding(WindowInsets.systemBars).padding(horizontal = 24.dp),
+    // Surface supplies the default content colour; without it plain Text renders black on black.
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
-        Row(Modifier.fillMaxWidth().height(48.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            if (pagerState.currentPage < last) {
-                TextButton(onClick = { scope.launch { pagerState.animateScrollToPage(last) } }) { Text("Skip") }
-            }
-        }
-
-        HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { index ->
-            PageContent(index)
-        }
-
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 16.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            pages.indices.forEach { i ->
-                val width by animateDpAsState(if (i == pagerState.currentPage) 28.dp else 10.dp, WinnrMotion.bouncy(), label = "dot")
-                Box(
-                    Modifier.padding(horizontal = 4.dp).height(10.dp).width(width).background(
-                        if (i == pagerState.currentPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                        CircleShape,
-                    ),
-                )
-            }
-        }
-
-        Row(
-            Modifier.fillMaxWidth().padding(bottom = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (pagerState.currentPage > 0) {
-                OutlinedButton(
-                    onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
-                    modifier = Modifier.height(56.dp),
-                ) { Text("Back") }
-            }
-            val source = remember { MutableInteractionSource() }
-            val pressed by source.collectIsPressedAsState()
-            Button(
-                onClick = {
-                    if (pagerState.currentPage < last) scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                    else onFinish()
-                },
-                shape = rememberPressMorphShape(pressed, restingCorner = 28.dp, pressedCorner = 10.dp),
-                interactionSource = source,
-                modifier = Modifier.weight(1f).height(56.dp).pressScale(source),
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(horizontal = 24.dp)) {
+            Row(
+                Modifier.fillMaxWidth().height(48.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(if (pagerState.currentPage < last) "Next" else "I understand \u2013 Get started", style = MaterialTheme.typography.titleMedium)
+                if (pagerState.currentPage < last) {
+                    TextButton(onClick = { scope.launch { pagerState.animateScrollToPage(last) } }) { Text("Skip") }
+                }
+            }
+
+            HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { index ->
+                PageContent(index)
+            }
+
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                pages.indices.forEach { i ->
+                    val width by animateDpAsState(if (i == pagerState.currentPage) 28.dp else 10.dp, WinnrMotion.bouncy(), label = "dot")
+                    Box(
+                        Modifier.padding(horizontal = 4.dp).height(10.dp).width(width).background(
+                            if (i == pagerState.currentPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            CircleShape,
+                        ),
+                    )
+                }
+            }
+
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (pagerState.currentPage > 0) {
+                    OutlinedButton(
+                        onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
+                        modifier = Modifier.height(56.dp),
+                    ) { Text("Back") }
+                }
+                val source = remember { MutableInteractionSource() }
+                val pressed by source.collectIsPressedAsState()
+                Button(
+                    onClick = {
+                        if (pagerState.currentPage < last) scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                        else onFinish()
+                    },
+                    shape = rememberPressMorphShape(pressed, restingCorner = 28.dp, pressedCorner = 10.dp),
+                    interactionSource = source,
+                    modifier = Modifier.weight(1f).height(56.dp).pressScale(source),
+                ) {
+                    Text(
+                        if (pagerState.currentPage < last) "Next" else "I understand \u2013 Get started",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun PageContent(index: Int) {
-    val page = pages[index]
-    val rotation by rememberInfiniteTransition(label = "spin").animateFloat(
+private fun SpinningBadge(page: OnboardingPage, size: androidx.compose.ui.unit.Dp) {
+    val transition = rememberInfiniteTransition(label = "spin")
+    val rotation = transition.animateFloat(
         initialValue = 0f, targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(30_000, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(40_000, easing = LinearEasing), RepeatMode.Restart),
         label = "rotation",
     )
+    val shape = remember(page.shape) { page.shape.shape }
+    val container = MaterialTheme.colorScheme.primaryContainer
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        // Rotation is read inside graphicsLayer so each frame only redraws the layer; nothing recomposes.
+        Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer { rotationZ = rotation.value }
+                .background(container, shape),
+        )
+        Icon(
+            page.icon, contentDescription = null,
+            modifier = Modifier.size(size * 0.36f), tint = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    }
+}
+
+@Composable
+private fun PageContent(index: Int) {
+    val page = pages[index]
+    val isLast = index == pages.lastIndex
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
     ) {
-        Box(Modifier.size(180.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.fillMaxSize().rotate(rotation).background(MaterialTheme.colorScheme.primaryContainer, page.shape.shape))
-            Icon(page.icon, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-        }
-        Text(page.title, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
+        SpinningBadge(page, if (isLast) 120.dp else 180.dp)
 
-        if (index == pages.lastIndex) {
-            DisclaimerText()
+        if (isLast) {
+            DisclaimerContent()
         } else {
+            Text(
+                page.title, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
             if (page.body.isNotBlank()) {
                 Text(page.body, style = WinnrText.Editorial, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 page.bullets.forEach { line ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.padding(top = 8.dp).size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-                        Text(line, style = MaterialTheme.typography.bodyLarge)
+                        Box(Modifier.padding(top = 9.dp).size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+                        Text(line, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
                     }
                 }
             }
@@ -187,28 +219,34 @@ private fun PageContent(index: Int) {
 }
 
 @Composable
-private fun DisclaimerText() {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(
-            "This is NOT Winnr.",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Black,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
-        )
+private fun DisclaimerContent() {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.fillMaxWidth()
+                .background(MaterialTheme.colorScheme.tertiaryContainer, RoundedCornerShape(32.dp))
+                .padding(horizontal = 20.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                "This is", style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            Text(
+                "NOT Winnr", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.onTertiaryContainer, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
+            )
+        }
         Text(
             "This app is an unofficial, personal Android copy inspired by Winnr. It is not made by, affiliated with, or endorsed by the creators of Winnr.",
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground,
         )
         Text(
             "The name \u201CWinnr\u201D is only being used privately. If this app is ever released publicly, its name will most likely change.",
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground,
         )
         Text(
             "It is a habit-tracking tool, not medical advice or treatment. If you rely on alcohol or other substances, stopping suddenly can be dangerous, so please talk to a doctor. If you are in crisis, contact local emergency services or a crisis line (in the US, call or text 988).",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

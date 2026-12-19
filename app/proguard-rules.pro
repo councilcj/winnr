@@ -3,3 +3,7 @@
 -keepclassmembers class * { @androidx.room.* <methods>; }
 -keep class com.winnr.app.widget.** extends androidx.glance.appwidget.GlanceAppWidgetReceiver
 -keep class com.winnr.app.service.** { *; }
+-keep @kotlinx.serialization.Serializable class com.winnr.app.** { *; }
+-keepclassmembers class com.winnr.app.** { *** Companion; }
+-dontwarn net.zetetic.**
+-dontwarn javax.lang.model.**

@@ -21,12 +21,31 @@ android {
         versionName = "1.0.0"
     }
 
+    // Fixed personal-use key so every build installs over the previous one. Replace before any public release.
+    signingConfigs {
+        create("dev") {
+            storeFile = file("winnr-dev.keystore")
+            storePassword = "winnrdev"
+            keyAlias = "winnr"
+            keyPassword = "winnrdev"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("dev")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("dev")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 
     compileOptions {

@@ -48,12 +48,14 @@ fun HeroGoalCard(
     val shape = RoundedCornerShape(32.dp)
     val accent = Color(habit.accentArgb)
     val container = MaterialTheme.colorScheme.surfaceContainer
-    val brush = Brush.linearGradient(
-        listOf(
-            accent.copy(alpha = 0.32f).compositeOver(container),
-            (habit.gradientEndArgb?.let { Color(it).copy(alpha = 0.22f) } ?: accent.copy(alpha = 0.08f)).compositeOver(container),
+    val brush = remember(habit.accentArgb, habit.gradientEndArgb, container) {
+        Brush.linearGradient(
+            listOf(
+                accent.copy(alpha = 0.32f).compositeOver(container),
+                (habit.gradientEndArgb?.let { Color(it).copy(alpha = 0.22f) } ?: accent.copy(alpha = 0.08f)).compositeOver(container),
+            )
         )
-    )
+    }
     val inset = 20.dp
 
     Column(
