@@ -11,7 +11,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.winnr.app.core.datastore.AppSettings
@@ -20,9 +19,8 @@ import com.winnr.app.core.datastore.SettingsRepository
 import com.winnr.app.core.designsystem.HapticFeedbackManager
 import com.winnr.app.core.designsystem.LocalHaptics
 import com.winnr.app.core.designsystem.WinnrTheme
-import com.winnr.app.feature.preview.Phase1PreviewScreen
+import com.winnr.app.navigation.WinnrNavGraph
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** FragmentActivity (not ComponentActivity) so BiometricPrompt works in Phase 7. */
@@ -42,7 +40,6 @@ class MainActivity : FragmentActivity() {
                 DarkModePref.LIGHT -> false
                 DarkModePref.DARK -> true
             }
-            val scope = rememberCoroutineScope()
 
             DisposableEffect(dark) {
                 val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
@@ -62,10 +59,7 @@ class MainActivity : FragmentActivity() {
                     darkTheme = dark,
                     pureBlack = settings.pureBlack,
                 ) {
-                    Phase1PreviewScreen(
-                        settings = settings,
-                        onUpdateSettings = { transform -> scope.launch { settingsRepository.update(transform) } },
-                    )
+                    WinnrNavGraph()
                 }
             }
         }
