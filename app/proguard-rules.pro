@@ -1,0 +1,5 @@
+-keep class net.zetetic.database.** { *; }
+-keep class net.zetetic.database.sqlcipher.** { *; }
+-keepclassmembers class * { @androidx.room.* <methods>; }
+-keep class com.winnr.app.widget.** extends androidx.glance.appwidget.GlanceAppWidgetReceiver
+-keep class com.winnr.app.service.** { *; }

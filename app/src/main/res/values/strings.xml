@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Winnr</string>
+    <string name="alias_winnr">Winnr</string>
+    <string name="alias_focus">Daily Focus</string>
+    <string name="alias_notes">ZenNotes</string>
+    <string name="alias_lab">HabitLab</string>
+    <string name="tile_panic_label">Panic Mode</string>
+    <string name="widget_compact_label">Winnr Streak</string>
+    <string name="widget_hero_label">Winnr Hero Goal</string>
+    <string name="widget_heatmap_label">Winnr Heatmap</string>
+    <string name="widget_panic_label">Winnr Panic</string>
+    <string name="widget_compact_desc">Live day count for one habit.</string>
+    <string name="widget_hero_desc">Streak, money saved and a Panic shortcut.</string>
+    <string name="widget_heatmap_desc">Last 35 days at a glance.</string>
+    <string name="widget_panic_desc">One tap to Panic Mode.</string>
+</resources>

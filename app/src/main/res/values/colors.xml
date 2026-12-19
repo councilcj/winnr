@@ -1,0 +1,7 @@
+<resources>
+    <color name="window_bg">#FFF8FAF7</color>
+    <color name="ic_bg_winnr">#FF0A5C3A</color>
+    <color name="ic_bg_focus">#FF0B4A8A</color>
+    <color name="ic_bg_notes">#FF4B2C9A</color>
+    <color name="ic_bg_lab">#FF8A2E10</color>
+</resources>
