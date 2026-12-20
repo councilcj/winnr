@@ -11,6 +11,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CenterFocusStrong
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material3.*
@@ -35,7 +37,7 @@ import java.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
+fun DashboardScreen(onOpenPanic: () -> Unit, viewModel: DashboardViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
     val haptics = LocalHaptics.current
@@ -53,6 +55,7 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
@@ -80,13 +83,6 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
                 },
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { onAction(DashboardAction.OpenEditor(null)) },
-                icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                text = { Text("New habit") },
-            )
-        },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         when {
@@ -101,6 +97,12 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
             state.layoutGrid -> GridContent(state, now, onAction, Modifier.padding(padding))
             else -> CarouselContent(state, now, onAction, Modifier.padding(padding))
         }
+    }
+
+    FloatingNav(
+        onOpenPanic = onOpenPanic,
+        onAddHabit = { onAction(DashboardAction.OpenEditor(null)) },
+    )
     }
 
     state.editor?.let { editor ->
@@ -287,4 +289,29 @@ private fun EmptyState(presets: List<HabitPresetEntity>, onPreset: (String) -> U
             }
         }
     }
+}
+
+/** M3E floating toolbar: Home, a high-contrast Panic button, and New habit. */
+@Composable
+private fun BoxScope.FloatingNav(onOpenPanic: () -> Unit, onAddHabit: () -> Unit) {
+    HorizontalFloatingToolbar(
+        expanded = true,
+        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp),
+        leadingContent = {
+            IconButton(onClick = { }) { Icon(Icons.Rounded.Home, contentDescription = "Home", tint = MaterialTheme.colorScheme.primary) }
+        },
+        trailingContent = {
+            FilledTonalIconButton(onClick = onAddHabit) { Icon(Icons.Rounded.Add, contentDescription = "New habit") }
+        },
+        content = {
+            FilledIconButton(
+                onClick = onOpenPanic,
+                modifier = Modifier.width(76.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+            ) { Icon(Icons.Rounded.Warning, contentDescription = "Panic Mode") }
+        },
+    )
 }
